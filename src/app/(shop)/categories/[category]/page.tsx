@@ -27,7 +27,8 @@ interface Product {
 }
 
 const categoryBanners: Record<string, string> = {
-    'indoor-plants': 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=1400&h=400&fit=crop&auto=format',
+    'indoor-plants': 'https://res.cloudinary.com/dueqhl208/image/upload/v1796216042/vfvclivg3urqlwyx6fla.jpg',
+    'pot-studio': 'https://res.cloudinary.com/dueqhl208/image/upload/v1796216042/vfvclivg3urqlwyx6fla.jpg',
     'outdoor-plants': 'https://images.unsplash.com/photo-1590862891828-9e8888ee1d44?w=1400&h=400&fit=crop&auto=format',
     'garden-supplies': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1400&h=400&fit=crop&auto=format',
     'default': 'https://images.unsplash.com/photo-1463936575829-25148e1db1b8?w=1400&h=400&fit=crop&auto=format',
