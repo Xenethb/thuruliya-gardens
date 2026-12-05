@@ -118,6 +118,7 @@ export async function POST(req: Request) {
             tx.create(adminDb.collection('orders').doc(String(orderId)), {
                 ...record,
                 status: 'pending',
+                stockDeducted: ENFORCE_STOCK,
                 createdAt: new Date().toISOString(),
             });
             if (ENFORCE_STOCK) tx.update(productRef, { stock: stock - qty });
