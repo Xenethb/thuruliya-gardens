@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Zap, ChevronRight, Sun, Droplets, Ruler, Package, MapPin, Phone, Loader2 } from 'lucide-react';
 import { ProductCard, Product } from '@/app/components/ProductCard';
+import { optimizeImage } from '@/lib/cloudinary';
 
 // --- FIREBASE IMPORTS ---
 import { db } from '@/lib/firebase';
@@ -61,7 +62,7 @@ export default function ProductDetailPage({ params }: PageProps) {
                 const docRef = doc(db, "products", productId);
                 const docSnap = await getDoc(docRef);
 
-                if (docSnap.exists()) {
+                if (docSnap.exists() && docSnap.data().status === 'active') {
                     const productData = { id: docSnap.id, ...docSnap.data() } as DetailedProduct;
                     setProduct(productData);
 
@@ -74,6 +75,7 @@ export default function ProductDetailPage({ params }: PageProps) {
                     const relatedQuery = query(
                         collection(db, "products"),
                         where("category", "==", productData.category),
+                        where("status", "==", "active"),
                         limit(5)
                     );
                     const relatedSnap = await getDocs(relatedQuery);
@@ -153,7 +155,7 @@ export default function ProductDetailPage({ params }: PageProps) {
                     <div className="space-y-4">
                         <div className="relative rounded-2xl overflow-hidden bg-stone-100 aspect-[4/5] shadow-sm">
                             <img
-                                src={images[activeImage]}
+                                src={optimizeImage(images[activeImage], 800)}
                                 alt={product.name}
                                 className="w-full h-full object-cover transition-opacity duration-300"
                             />
@@ -264,14 +266,16 @@ export default function ProductDetailPage({ params }: PageProps) {
                                 >−</button>
                                 <span className="flex-1 text-center text-sm font-bold text-[#2C3E2B]">{quantity}</span>
                                 <button
-                                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                                    disabled={quantity >= product.stock || product.stock === 0}
+                                    onClick={() => setQuantity(Math.min(product.stock, 100, quantity + 1))}
+                                    disabled={quantity >= Math.min(product.stock, 100) || product.stock === 0}
                                     className="w-10 h-full flex items-center justify-center hover:bg-stone-50 text-stone-600 disabled:opacity-50"
                                 >+</button>
                             </div>
 
                             <a
-                                href={`https://wa.me/${whatsappNumber}?text=Hi, I am interested in purchasing ${quantity}x ${encodeURIComponent(product.name)} (Rs. ${product.price}). Is it available?`}
+                                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                                    `Hi, I am interested in purchasing ${Math.max(quantity, 1)}x ${product.name} (Rs. ${product.price}). Is it available?`
+                                )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex-1 w-full flex items-center justify-center gap-2 h-12 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-md text-xs font-bold uppercase tracking-wider"

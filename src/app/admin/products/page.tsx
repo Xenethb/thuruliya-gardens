@@ -111,8 +111,15 @@ export default function AdminProductsPage() {
 
     // 3. DATABASE SAVE OPERATIONS
     const handleSaveProduct = async () => {
-        if (!formData.name || !formData.price || !formData.category) {
-            toast.error("Product name, price, and category are required fields.");
+        const price = parseFloat(formData.price);
+        const stock = parseInt(formData.stock, 10);
+
+        if (!formData.name.trim() || !formData.category || !Number.isFinite(price) || price <= 0) {
+            toast.error("Enter a product name, category and a valid price above 0.");
+            return;
+        }
+        if (formData.stock !== "" && (!Number.isFinite(stock) || stock < 0)) {
+            toast.error("Stock must be 0 or more.");
             return;
         }
 
@@ -134,8 +141,9 @@ export default function AdminProductsPage() {
 
             const payload = {
                 ...formData,
-                price: parseFloat(formData.price),
-                stock: parseInt(formData.stock, 10) || 0,
+                name: formData.name.trim(),
+                price,
+                stock: Number.isFinite(stock) ? stock : 0,
                 image: imageUrl,
             };
 
@@ -155,7 +163,7 @@ export default function AdminProductsPage() {
             setShowAddModal(false);
         } catch (error) {
             console.error("Save error:", error);
-            toast.error("Error saving product to collection.");
+            toast.error(error instanceof Error ? error.message : "Error saving product to collection.");
         } finally {
             setIsUploading(false);
         }

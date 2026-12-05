@@ -1,26 +1,41 @@
-export const uploadImageToCloudinary = async (file: File) => {
+const MAX_BYTES = 10 * 1024 * 1024;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+export const uploadImageToCloudinary = async (file: File): Promise<string> => {
+    if (!ALLOWED_TYPES.includes(file.type)) {
+        throw new Error('Only JPG, PNG or WebP images are allowed.');
+    }
+
+    if (file.size > MAX_BYTES) {
+        throw new Error('Image is larger than 10MB.');
+    }
+
     const formData = new FormData();
-
-    formData.append("file", file);
-
+    formData.append('file', file);
     formData.append(
-        "upload_preset",
+        'upload_preset',
         process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!
     );
 
     const response = await fetch(
         `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-        {
-            method: "POST",
-            body: formData,
-        }
-    );
+{ method: 'POST', body: formData }
+);
 
-    if (!response.ok) {
-        throw new Error("Cloudinary upload failed");
-    }
+if (!response.ok) {
+    throw new Error('Cloudinary upload failed. Please try again.');
+}
 
-    const data = await response.json();
-
-    return data.secure_url;
+const data = await response.json();
+return data.secure_url;
 };
+
+export function optimizeImage(url: string, width = 600): string {
+    if (!url || !url.includes('res.cloudinary.com')) return url;
+
+    // Insert transformation after /upload/
+    return url.replace(
+        '/upload/',
+        `/upload/f_auto,q_auto,w_${width}/`
+    );
+}

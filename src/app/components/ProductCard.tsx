@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ShoppingCart, Heart, Eye } from 'lucide-react';
+import { optimizeImage } from '@/lib/cloudinary';
 
 // Define the shape of a Product directly here to keep the component self-contained
 export interface Product {
@@ -35,7 +36,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
             <div className="relative overflow-hidden aspect-[4/5] bg-stone-50 shrink-0">
                 <Link href={`/products/${product.id}`} className="block w-full h-full">
                     <img
-                        src={product.image}
+                        src={optimizeImage(product.image, 600)}
                         alt={product.name}
                         className={`w-full h-full object-cover transition-transform duration-700 ${hovered ? 'scale-105' : 'scale-100'}`}
                     />
@@ -46,7 +47,10 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
                     <span
                         className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-bold shadow-sm"
                         style={{
-                            backgroundColor: product.badge === 'Sale' ? '#EF4444' : product.badge === 'New' ? '#2C3E2B' : '#D97706',
+                            backgroundColor: product.badge === 'Sale' ? '#EF4444'
+                                : product.badge === 'New' ? '#2C3E2B'
+                                    : product.badge === 'Out of Stock' ? '#6B7280'
+                                        : '#D97706',
                             color: '#FFFFFF',
                         }}
                     >
@@ -73,7 +77,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
                             className="px-4 py-2.5 bg-[#2C3E2B] text-white rounded-full shadow flex items-center gap-2 hover:bg-opacity-90 transition-colors text-xs font-semibold uppercase tracking-wider"
                         >
                             <ShoppingCart className="w-3.5 h-3.5" />
-                            Add
+                            Buy
                         </button>
 
                         <button
