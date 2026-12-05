@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { adminDb } from '@/lib/firebase-admin';
+import { getAdminDb } from '@/lib/firebase-admin';
 import { sendOrderEmails, sendOrderTelegram, OrderRecord } from '@/lib/order-notifications';
 
 export const runtime = 'nodejs';
@@ -76,6 +76,7 @@ export async function POST(req: Request) {
             throw new OrderError('Please check your contact and delivery details.');
         }
 
+        const adminDb = getAdminDb();
         const productRef = adminDb.collection('products').doc(productId);
         const counterRef = adminDb.collection('settings').doc('orderCounter');
 
