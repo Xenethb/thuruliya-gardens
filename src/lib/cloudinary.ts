@@ -39,3 +39,9 @@ export function optimizeImage(url: string, width = 600): string {
         `/upload/f_auto,q_auto,w_${width}/`
     );
 }
+
+// Wide JPG crop for WhatsApp / Facebook link previews
+export const ogImage = (url: string) =>
+    url?.includes('/image/upload/')
+        ? url.replace('/image/upload/', '/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/')
+        : url;
