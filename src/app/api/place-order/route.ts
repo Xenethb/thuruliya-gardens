@@ -57,7 +57,7 @@ export async function POST(req: Request) {
         const customer: Record<string, string> = {
             name: clean(c.name, 100),
             phone: clean(c.phone, 20),
-            whatsapp: clean(c.whatsapp, 20),
+                whatsapp: clean(c.whatsapp, 20) || clean(c.phone, 20),
             email: clean(c.email, 254),
             company: clean(c.company, 100),
             address: clean(c.address, 200),

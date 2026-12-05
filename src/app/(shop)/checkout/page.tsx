@@ -299,6 +299,8 @@ function CheckoutContent() {
                                     <input
                                         type="tel"
                                         required
+                                        pattern="[0-9+ ]{7,20}"
+                                        title="Numbers only, 7 to 20 digits"
                                         value={form.phone}
                                         onChange={(e) =>
                                             setForm({
@@ -317,6 +319,8 @@ function CheckoutContent() {
 
                                     <input
                                         type="tel"
+                                        pattern="[0-9+ ]{7,20}"
+                                        title="Numbers only, 7 to 20 digits"
                                         value={form.whatsapp}
                                         onChange={(e) =>
                                             setForm({
