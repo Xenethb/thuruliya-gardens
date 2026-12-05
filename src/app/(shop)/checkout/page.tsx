@@ -49,6 +49,10 @@ function CheckoutContent() {
         notes: '',
     });
 
+    // Helper to escape HTML special characters for Telegram
+    const esc = (s: string) =>
+        s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
     // 1. Fetch Real Product Data
     useEffect(() => {
         async function fetchCheckoutProduct() {
@@ -122,36 +126,42 @@ function CheckoutContent() {
             await setDoc(doc(db, "orders", newOrderId.toString()), orderData);
             setOrderNumber(newOrderId);
 
-            // C. Trigger Automated Email
-            await fetch('/api/send-order-email', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(orderData)
-            });
+            // C. Trigger Automated Email (guarded)
+            try {
+                await fetch('/api/send-order-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+            } catch (err) {
+                console.error('Order email failed', err);
+            }
 
-            // D. Trigger Telegram Notification
-            const telegramMessage = `
-🚨 <b>NEW ORDER RECEIVED! (#${newOrderId})</b> 🚨
+            // D. Trigger Telegram Notification (guarded)
+            const telegramMessage =
+                `🚨 <b>NEW ORDER RECEIVED! (#${newOrderId})</b> 🚨
 
-<b>Customer:</b> ${form.name}
-<b>Phone:</b> ${form.phone}
-<b>WhatsApp:</b> ${form.whatsapp || form.phone}
-<b>Email:</b> ${form.email}
+<b>Customer:</b> ${esc(form.name)}
+<b>Phone:</b> ${esc(form.phone)}
+<b>WhatsApp:</b> ${esc(form.whatsapp || form.phone)}
+<b>Email:</b> ${esc(form.email)}
 
 <b>Delivery Address:</b>
-${form.address}${form.apartment ? `, ${form.apartment}` : ''}, ${form.city} (${form.postalCode})
+${esc(form.address)}${form.apartment ? `, ${esc(form.apartment)}` : ''}, ${esc(form.city)} (${esc(form.postalCode)})
 
 <b>Order Details:</b>
-• Product: ${cartItem.product.name} (x${cartItem.quantity})
+• Product: ${esc(cartItem.product.name)} (x${cartItem.quantity})
 • Subtotal: Rs. ${subtotal.toLocaleString()}
 • Delivery: ${delivery === 0 ? 'Free' : `Rs. ${delivery.toLocaleString()}`}
 • <b>Total: Rs. ${total.toLocaleString()}</b>
 • Payment Method: ${paymentMethod === 'cod' ? 'Cash on Delivery' : 'Bank Transfer'}
-${form.notes ? `\n<b>Notes:</b> ${form.notes}` : ''}
-`;
+${form.notes ? `\n<b>Notes:</b> ${esc(form.notes)}` : ''}`;
 
-            const phoneForWhatsapp = form.whatsapp || form.phone;
-            await sendTelegramNotification(telegramMessage, phoneForWhatsapp);
+            try {
+                await sendTelegramNotification(telegramMessage, form.whatsapp || form.phone);
+            } catch (err) {
+                console.error('Telegram failed', err);
+            }
 
             // Move to success screen
             setStep('success');

@@ -54,6 +54,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     const handleLogout = async () => {
         await signOut(auth);
+        document.cookie = 'admin_session=; path=/; max-age=0';
         router.push('/admin/login');
     };
 
@@ -124,6 +125,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 </Link>
                             ))}
                         </nav>
+                        <div className="p-4 border-t border-stone-100">
+                            <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-red-600 hover:bg-red-50 text-sm font-medium">
+                                <LogOut className="w-5 h-5" /> <span>Secure Logout</span>
+                            </button>
+                        </div>
                     </Dialog.Content>
                 </Dialog.Portal>
             </Dialog.Root>
